@@ -134,6 +134,110 @@
       ]
     },
     {
+      "name": "2quater - PATCH - Modifier uniquement la date du deuxième étudiant",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"date_of_birth\": \"2001-05-20\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students/{{second_student_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('Seule la date change, nom et sexe sont conservés', function () {",
+              "  pm.expect(data.name).to.eql('Alexandre Petit');",
+              "  pm.expect(data.date_of_birth).to.eql('2001-05-20');",
+              "  pm.expect(data.sexe).to.eql('M');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2quinquies - GET - Vérifier le deuxième étudiant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/{{second_student_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const data = pm.response.json();",
+              "pm.test('Les données sont conservées après PATCH', function () {",
+              "  pm.expect(data.name).to.eql('Alexandre Petit');",
+              "  pm.expect(data.date_of_birth).to.eql('2001-05-20');",
+              "  pm.expect(data.sexe).to.eql('M');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2sexies - DELETE - Supprimer le deuxième étudiant",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/students/{{second_student_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 204', function () { pm.response.to.have.status(204); });",
+              "pm.collectionVariables.set('deleted_second_student_id', pm.collectionVariables.get('second_student_id'));",
+              "pm.collectionVariables.unset('second_student_id');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2septies - GET - Vérifier le 404 du deuxième étudiant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/{{deleted_second_student_id}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 404 après suppression', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "3 - GET - Consulter un étudiant",
       "request": {
         "method": "GET",
