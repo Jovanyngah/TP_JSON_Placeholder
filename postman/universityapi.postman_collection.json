@@ -180,6 +180,7 @@
             "exec": [
               "pm.test('Statut HTTP 204 No Content', function () { pm.response.to.have.status(204); });",
               "pm.test('Le corps de réponse est vide', function () { pm.expect(pm.response.text()).to.eql(''); });",
+              "pm.collectionVariables.set('deleted_student_id', pm.collectionVariables.get('student_id'));",
               "pm.collectionVariables.unset('student_id');"
             ]
           }
@@ -191,7 +192,7 @@
       "request": {
         "method": "GET",
         "header": [],
-        "url": "{{base_url}}/students/999999"
+        "url": "{{base_url}}/students/{{deleted_student_id}}"
       },
       "event": [
         {
