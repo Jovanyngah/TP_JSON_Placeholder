@@ -1,10 +1,8 @@
-# TP API REST – FastAPI, Django ORM et pandas
+# TP API REST — FastAPI, Django ORM et pandas
 
-Projet réalisé à partir du sujet de TP fourni (année universitaire 2025-2026).
+Projet réalisé à partir du sujet fourni (année universitaire 2025-2026).
 
-## Contenu
-
-Le projet expose une API REST de gestion des étudiants avec FastAPI. Django ORM assure la persistance dans SQLite. Swagger UI permet de tester les routes. Une collection Postman et un notebook Python permettent ensuite de consommer l'API et d'analyser les données avec pandas.
+Le TP comporte trois parties : développement de l'API et tests Swagger UI, consommation et tests Postman, puis consommation Python avec requests et analyse pandas.
 
 ## Arborescence
 
@@ -22,7 +20,6 @@ Le projet expose une API REST de gestion des étudiants avec FastAPI. Django ORM
 │   └── tests.py
 ├── university/
 │   ├── __init__.py
-│   ├── asgi.py
 │   ├── settings.py
 │   ├── urls.py
 │   └── wsgi.py
@@ -30,14 +27,13 @@ Le projet expose une API REST de gestion des étudiants avec FastAPI. Django ORM
 │   └── analyse_etudiants.ipynb
 ├── postman/
 │   └── universityapi.postman_collection.json
+├── docs/
+│   └── TP_API_REST.md
 ├── manage.py
-├── requirements.txt
-└── .gitignore
+└── requirements.txt
 ```
 
 ## Installation sous Windows PowerShell
-
-Depuis le dossier du dépôt :
 
 ```powershell
 py -m venv .venv
@@ -48,69 +44,30 @@ python manage.py migrate
 python manage.py check
 ```
 
-Si PowerShell bloque l'activation, utilisez directement `.venv\Scripts\python.exe` à la place de `python`.
+Si PowerShell bloque l'activation, utilisez `.venv\Scripts\python.exe` à la place de `python`.
 
 ## Démarrer l'API
-
-À la racine du projet, dans un premier terminal :
 
 ```powershell
 python -m uvicorn backend.main:app --reload
 ```
 
-Ouvrir ensuite :
-
 - API : http://127.0.0.1:8000/
-- Documentation Swagger : http://127.0.0.1:8000/docs
-- Schéma OpenAPI : http://127.0.0.1:8000/openapi.json
+- Swagger UI : http://127.0.0.1:8000/docs
+- OpenAPI : http://127.0.0.1:8000/openapi.json
 
-## Routes disponibles
-
-| Méthode | URL | Rôle | Statut attendu |
-|---|---|---|---|
-| GET | / | Vérifier l'API | 200 |
-| GET | /students | Lister les étudiants | 200 |
-| GET | /students/{student_id} | Lire un étudiant | 200 ou 404 |
-| POST | /students | Créer un étudiant | 201 ou 422 |
-| PUT | /students/{student_id} | Remplacer les champs | 200 ou 404 |
-| PATCH | /students/{student_id} | Modifier certains champs | 200, 404 ou 422 |
-| DELETE | /students/{student_id} | Supprimer un étudiant | 204 ou 404 |
-
-Exemple de corps JSON pour POST et PUT :
-
-```json
-{
-  "name": "Jean Martin",
-  "date_of_birth": "2003-05-15",
-  "sexe": "M"
-}
-```
-
-Pour PATCH, seuls les champs à modifier sont envoyés :
-
-```json
-{
-  "name": "Jean Pierre Martin"
-}
-```
-
-Les valeurs autorisées pour `sexe` sont `F` et `M`. La date de naissance peut être absente ou `null`.
-
-## Consommer l'API avec Python
-
-Dans un second terminal, avec le même environnement :
-
-```powershell
-python -m pip install requests pandas jupyterlab openpyxl
-python -m jupyterlab
-```
-
-Ouvrir `notebooks/analyse_etudiants.ipynb` et exécuter les cellules dans l'ordre. Le notebook lit l'API, teste les opérations HTTP, prépare les données avec pandas et exporte `etudiants.csv` et `etudiants.xlsx`.
+Les sept routes sont GET /, GET /students, GET /students/{student_id}, POST /students, PUT /students/{student_id}, PATCH /students/{student_id} et DELETE /students/{student_id}.
 
 ## Postman
 
-Importer `postman/universityapi.postman_collection.json` dans Postman. Le serveur Uvicorn doit rester démarré.
+Importer `postman/universityapi.postman_collection.json`. Envoyer les requêtes dans l'ordre. Après POST, l'identifiant est enregistré automatiquement dans la variable de collection `student_id`.
 
-## Important
+## Python et pandas
 
-Le dossier `.venv`, la base SQLite locale et les fichiers temporaires ne sont pas versionnés. Les données utilisées dans ce TP doivent rester fictives. Ce serveur de développement n'est pas sécurisé pour une exposition sur Internet.
+Avec Uvicorn toujours actif, installer au besoin `requests pandas jupyterlab openpyxl`, puis lancer `python -m jupyterlab`. Ouvrir `notebooks/analyse_etudiants.ipynb` et exécuter les cellules numérotées dans l'ordre. Le notebook teste les opérations HTTP, crée un DataFrame, nettoie les données et exporte `etudiants.csv` et `etudiants.xlsx`.
+
+## Documentation complète
+
+Consulter [docs/TP_API_REST.md](docs/TP_API_REST.md) pour les étapes du sujet, les vérifications, les travaux autonomes et le dépannage.
+
+Important : le dossier `.venv`, la base SQLite locale et les fichiers temporaires ne sont pas versionnés. Utiliser uniquement des données fictives. Le serveur de développement n'est pas sécurisé pour une exposition sur Internet.
