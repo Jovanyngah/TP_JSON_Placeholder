@@ -1,6 +1,6 @@
-# TP API REST — FastAPI, Django ORM et pandas
+# TP API REST   : FastAPI, Django ORM et pandas
 
-Projet réalisé à partir du sujet fourni (année universitaire 2025-2026).
+
 
 Le TP comporte trois parties : développement de l'API et tests Swagger UI, consommation et tests Postman, puis consommation Python avec requests et analyse pandas.
 
