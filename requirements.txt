@@ -1,0 +1,8 @@
+Django>=5.2,<7
+fastapi>=0.115
+uvicorn[standard]>=0.30
+pydantic>=2,<3
+requests>=2.32
+pandas>=2.2
+jupyterlab>=4.2
+openpyxl>=3.1
