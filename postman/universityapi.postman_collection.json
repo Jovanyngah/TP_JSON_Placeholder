@@ -73,6 +73,67 @@
       ]
     },
     {
+      "name": "2bis - POST - Deuxième étudiant",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Alexandre Petit\",\n  \"date_of_birth\": \"2001-04-18\",\n  \"sexe\": \"M\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 201 Created', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.expect(data).to.have.property('id');",
+              "pm.collectionVariables.set('second_student_id', data.id);",
+              "console.log('Deuxième étudiant créé :', data.id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2ter - GET - Vérifier les inscriptions",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "const names = pm.response.json().map(student => student.name);",
+              "pm.test('Les deux étudiants fictifs sont présents', function () {",
+              "  pm.expect(names).to.include('Carole Bernard');",
+              "  pm.expect(names).to.include('Alexandre Petit');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
       "name": "3 - GET - Consulter un étudiant",
       "request": {
         "method": "GET",
