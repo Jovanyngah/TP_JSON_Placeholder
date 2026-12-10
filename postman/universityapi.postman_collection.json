@@ -1,0 +1,117 @@
+{
+  "info": {
+    "_postman_id": "c2ec9a48-6d3f-4e56-8d23-3d3f9f8c1010",
+    "name": "universityapi",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "student_id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "Vérifier API",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/"
+      }
+    },
+    {
+      "name": "Liste des étudiants",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students"
+      }
+    },
+    {
+      "name": "Inscription",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carole Bernard\",\n  \"date_of_birth\": \"2002-12-01\",\n  \"sexe\": \"F\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students"
+      }
+    },
+    {
+      "name": "Consulter un étudiant",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/{{student_id}}"
+      }
+    },
+    {
+      "name": "Remplacer un étudiant (PUT)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carole Martin\",\n  \"date_of_birth\": \"2002-12-01\",\n  \"sexe\": \"F\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students/{{student_id}}"
+      }
+    },
+    {
+      "name": "Modifier partiellement (PATCH)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Carole Anne Martin\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students/{{student_id}}"
+      }
+    },
+    {
+      "name": "Supprimer un étudiant",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{base_url}}/students/{{student_id}}"
+      }
+    }
+  ]
+}
