@@ -2,6 +2,7 @@
 from __future__ import annotations
 import csv
 import json
+import requests
 from pathlib import Path
 from api import charger_ressources
 
