@@ -81,8 +81,9 @@ Pour PATCH, envoyer uniquement le champ à modifier, par exemple `{"name":"Jean 
 2. Importer `postman/universityapi.postman_collection.json` dans Postman.
 3. Envoyer **1 - GET - Liste des étudiants** : statut 200 et deux tests automatisés réussis.
 4. Envoyer **2 - POST - Inscription** : statut 201. Le script de test enregistre automatiquement l'identifiant dans la variable de collection `student_id`.
-5. Envoyer dans l'ordre les requêtes GET individuelle, PUT, PATCH puis DELETE. Vérifier que PATCH conserve la date et le sexe.
-6. Envoyer les requêtes de test 404, 422 (identifiant invalide), 422 (champ obligatoire absent) et 422 (sexe invalide).
+5. Envoyer **2bis - POST - Deuxième étudiant** pour créer un second étudiant fictif, puis **2ter - GET - Vérifier les inscriptions** : les deux noms doivent apparaître. La collection enregistre séparément les deux identifiants.
+6. Envoyer dans l'ordre les requêtes GET individuelle, PUT, PATCH puis DELETE. Vérifier que PATCH conserve la date et le sexe.
+7. Envoyer les requêtes de test 404, 422 (identifiant invalide), 422 (champ obligatoire absent) et 422 (sexe invalide).
 
 Le test « Connexion refusée » se réalise manuellement : arrêter Uvicorn puis envoyer GET /students. Postman doit afficher une erreur réseau, sans statut HTTP. Redémarrer ensuite Uvicorn.
 
