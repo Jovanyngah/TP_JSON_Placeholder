@@ -1,7 +1,7 @@
 {
   "info": {
-    "_postman_id": "c2ec9a48-6d3f-4e56-8d23-3d3f9f8c1010",
     "name": "universityapi",
+    "description": "Collection de tests du TP API REST avec FastAPI, Django ORM et pandas. Démarrer Uvicorn sur http://127.0.0.1:8000 avant l'exécution.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -11,28 +11,32 @@
     },
     {
       "key": "student_id",
-      "value": "1"
+      "value": ""
     }
   ],
   "item": [
     {
-      "name": "Vérifier API",
-      "request": {
-        "method": "GET",
-        "header": [],
-        "url": "{{base_url}}/"
-      }
-    },
-    {
-      "name": "Liste des étudiants",
+      "name": "1 - GET - Liste des étudiants",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/students"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse est une liste', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Inscription",
+      "name": "2 - POST - Inscription",
       "request": {
         "method": "POST",
         "header": [
@@ -51,18 +55,45 @@
           }
         },
         "url": "{{base_url}}/students"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 201 Created', function () { pm.response.to.have.status(201); });",
+              "const data = pm.response.json();",
+              "pm.expect(data).to.have.property('id');",
+              "pm.collectionVariables.set('student_id', data.id);",
+              "console.log('Identifiant créé :', data.id);"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Consulter un étudiant",
+      "name": "3 - GET - Consulter un étudiant",
       "request": {
         "method": "GET",
         "header": [],
         "url": "{{base_url}}/students/{{student_id}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('La réponse contient un étudiant', function () { pm.expect(pm.response.json()).to.have.property('name'); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Remplacer un étudiant (PUT)",
+      "name": "4 - PUT - Remplacer un étudiant",
       "request": {
         "method": "PUT",
         "header": [
@@ -81,10 +112,22 @@
           }
         },
         "url": "{{base_url}}/students/{{student_id}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Le nom a été remplacé', function () { pm.expect(pm.response.json().name).to.eql('Carole Martin'); });"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Modifier partiellement (PATCH)",
+      "name": "5 - PATCH - Modifier uniquement le nom",
       "request": {
         "method": "PATCH",
         "header": [
@@ -103,15 +146,150 @@
           }
         },
         "url": "{{base_url}}/students/{{student_id}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 200', function () { pm.response.to.have.status(200); });",
+              "pm.test('Les champs non transmis sont conservés', function () {",
+              "  const data = pm.response.json();",
+              "  pm.expect(data.name).to.eql('Carole Anne Martin');",
+              "  pm.expect(data.date_of_birth).to.eql('2002-12-01');",
+              "  pm.expect(data.sexe).to.eql('F');",
+              "});"
+            ]
+          }
+        }
+      ]
     },
     {
-      "name": "Supprimer un étudiant",
+      "name": "6 - DELETE - Supprimer l'étudiant",
       "request": {
         "method": "DELETE",
         "header": [],
         "url": "{{base_url}}/students/{{student_id}}"
-      }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 204 No Content', function () { pm.response.to.have.status(204); });",
+              "pm.test('Le corps de réponse est vide', function () { pm.expect(pm.response.text()).to.eql(''); });",
+              "pm.collectionVariables.unset('student_id');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7 - GET - Vérifier le 404 après suppression",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/999999"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 404', function () { pm.response.to.have.status(404); });",
+              "pm.test('Un détail explique l’erreur', function () { pm.expect(pm.response.json()).to.have.property('detail'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8 - GET - Type d'identifiant incorrect (422)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/students/abc"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "9 - POST - Champ obligatoire absent (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sexe\": \"F\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 - POST - Valeur de sexe invalide (422)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Etudiant Invalide\",\n  \"date_of_birth\": \"2000-01-01\",\n  \"sexe\": \"X\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": "{{base_url}}/students"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Statut HTTP 422', function () { pm.response.to.have.status(422); });"
+            ]
+          }
+        }
+      ]
     }
   ]
 }
