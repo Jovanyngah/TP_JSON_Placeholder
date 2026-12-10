@@ -1,14 +1,27 @@
-# Guide de réalisation du TP
+# Guide de réalisation — TP API REST avec FastAPI, Django ORM et pandas
 
-Ce document reprend les étapes pratiques du sujet fourni.
+Ce guide suit les trois parties du sujet fourni. Le projet utilise FastAPI pour exposer les routes, Pydantic pour valider les entrées, Django ORM pour la persistance SQLite et Uvicorn pour exécuter l'application.
 
-## 1. Architecture
+## Partie 1 — Développement de l'API et Swagger UI
 
-FastAPI reçoit les requêtes HTTP et valide les données avec Pydantic. Django ORM interroge SQLite. Uvicorn exécute l'application ASGI. Swagger UI et Postman sont deux clients HTTP indépendants.
+### 1. Architecture
+Le client (Swagger UI ou Postman) envoie des requêtes HTTP à FastAPI. Pydantic valide les données entrantes. Django ORM communique avec SQLite.
 
-## 2. Initialiser la base
+### 2. Créer l'environnement (Windows PowerShell)
 
-Depuis la racine du dépôt, après installation des dépendances :
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python --version
+python -m pip install -r requirements.txt
+python -m pip show django fastapi uvicorn pydantic
+```
+
+Si PowerShell bloque l'activation, utilisez directement `.venv\Scripts\python.exe` à la place de `python`.
+
+### 3. Initialiser Django et la base
+
+Le projet contient déjà `manage.py`, `university/` et `students/`. Vérifiez que `students` figure dans `INSTALLED_APPS`, puis exécutez :
 
 ```powershell
 python manage.py makemigrations students
@@ -16,11 +29,13 @@ python manage.py migrate
 python manage.py check
 ```
 
-La migration initiale crée la table `students_student`. Pour vérifier l'enregistrement d'un étudiant dans le shell Django :
+La migration crée notamment la table `students_student`. Pour vérifier la persistance, le sujet propose :
 
 ```powershell
 python manage.py shell
 ```
+
+Puis dans le shell Python :
 
 ```python
 from students.models import Student
@@ -30,73 +45,96 @@ print(list(Student.objects.values()))
 exit()
 ```
 
-## 3. Lancer et tester FastAPI
+### 4. Démarrer FastAPI
+
+Depuis la racine du dépôt :
 
 ```powershell
 python -m uvicorn backend.main:app --reload
 ```
 
-Ouvrir `http://127.0.0.1:8000/docs`. Les sept routes doivent apparaître : GET /, GET /students, GET /students/{student_id}, POST /students, PUT /students/{student_id}, PATCH /students/{student_id} et DELETE /students/{student_id}.
+Ouvrir `http://127.0.0.1:8000/`, puis `http://127.0.0.1:8000/docs` et `http://127.0.0.1:8000/openapi.json`.
 
-Corps d'inscription :
+### 5. Endpoints à vérifier dans Swagger
+
+| Méthode | URL | Résultat attendu |
+|---|---|---|
+| GET | / | 200 — message Hello World |
+| GET | /students | 200 — liste JSON |
+| GET | /students/{student_id} | 200 ou 404 ; abc donne 422 |
+| POST | /students | 201 ; données invalides 422 |
+| PUT | /students/{student_id} | 200 — remplacement complet |
+| PATCH | /students/{student_id} | 200 — modification partielle ; null interdit pour name et sexe |
+| DELETE | /students/{student_id} | 204 — corps vide |
+
+Exemple de création :
 
 ```json
-{
-  "name": "Jean Martin",
-  "date_of_birth": "2003-05-15",
-  "sexe": "M"
-}
+{"name":"Jean Martin","date_of_birth":"2003-05-15","sexe":"M"}
 ```
 
-Pour PATCH, envoyer uniquement les champs à changer. Par exemple : `{"name":"Jean Pierre Martin"}`. Les champs non transmis restent inchangés. Le statut de suppression est 204 et la réponse n'a pas de corps.
+Pour PATCH, envoyer uniquement le champ à modifier, par exemple `{"name":"Jean Pierre Martin"}`. Les champs non transmis restent inchangés. Pour tester DELETE, utiliser un étudiant fictif.
 
-## 4. Statuts à reconnaître
+## Partie 2 — Consommation et tests avec Postman
 
-| Statut | Signification | Cas du TP |
-|---|---|---|
-| 200 | OK | Lecture ou modification réussie |
-| 201 | Created | Étudiant créé |
-| 204 | No Content | Étudiant supprimé |
-| 404 | Not Found | Identifiant inexistant |
-| 422 | Validation Error | Identifiant ou données invalides |
+1. Garder Uvicorn actif.
+2. Importer `postman/universityapi.postman_collection.json` dans Postman.
+3. Envoyer **1 - GET - Liste des étudiants** : statut 200 et deux tests automatisés réussis.
+4. Envoyer **2 - POST - Inscription** : statut 201. Le script de test enregistre automatiquement l'identifiant dans la variable de collection `student_id`.
+5. Envoyer dans l'ordre les requêtes GET individuelle, PUT, PATCH puis DELETE. Vérifier que PATCH conserve la date et le sexe.
+6. Envoyer les requêtes de test 404, 422 (identifiant invalide), 422 (champ obligatoire absent) et 422 (sexe invalide).
 
-## 5. Postman
+Le test « Connexion refusée » se réalise manuellement : arrêter Uvicorn puis envoyer GET /students. Postman doit afficher une erreur réseau, sans statut HTTP. Redémarrer ensuite Uvicorn.
 
-Importer `postman/universityapi.postman_collection.json`. Garder Uvicorn actif. La collection contient les requêtes GET, POST, PUT, PATCH et DELETE. Après un POST, recopier l'identifiant reçu dans la variable de collection `student_id` avant d'utiliser les requêtes individuelles.
+### Travail à réaliser et bilan
 
-Pour contrôler automatiquement la liste des étudiants dans l'onglet Post-response / Tests d'une requête GET /students, utiliser :
+- Créer deux étudiants fictifs depuis Postman et vérifier leur présence dans Swagger UI.
+- Modifier uniquement la date de naissance de l'un avec PATCH ; vérifier que le nom et le sexe sont inchangés.
+- Supprimer l'autre et démontrer que sa consultation renvoie 404.
+- Expliquer la différence entre Pydantic et Django ORM, PUT et PATCH, Swagger UI et Postman.
+- Capturer Swagger avec les sept endpoints, une réponse Postman 201, une réponse 422 et les tests automatisés réussis.
 
-```javascript
-pm.test("Statut HTTP 200", function () {
-    pm.response.to.have.status(200);
-});
-pm.test("La réponse est une liste", function () {
-    pm.expect(pm.response.json()).to.be.an("array");
-});
+**Bilan :** l'API est indépendante de ses clients. Swagger UI et Postman exploitent les mêmes services et les mêmes données. Le serveur de développement n'est pas sécurisé et ne doit pas être exposé sur Internet.
+
+## Partie 3 — Consommation des API REST avec Python et pandas
+
+### 1. Préparer le client
+
+Dans un second terminal, à la racine du dépôt :
+
+```powershell
+python -m pip install requests pandas jupyterlab openpyxl
+python -m jupyterlab
 ```
 
-## 6. Notebook et pandas
+Ouvrir `notebooks/analyse_etudiants.ipynb`. Si Jupyter utilise un autre environnement, installer les dépendances dans son noyau avec `%pip install requests pandas openpyxl`.
 
-Ouvrir `notebooks/analyse_etudiants.ipynb` avec JupyterLab. Le notebook récupère les données par HTTP ; il n'importe ni Django ni le modèle Student et n'accède pas directement à SQLite.
+### 2. Constituer le jeu de données
 
-Il teste les opérations HTTP sur une fiche temporaire, recharge ensuite la collection, crée un DataFrame, contrôle les valeurs manquantes, uniformise les champs, calcule les effectifs par sexe et par année de naissance, puis exporte un CSV et un classeur Excel.
+Créer avec POST /students les quatre étudiants fictifs indiqués dans le notebook : Nora Petit, Lucas Roy, Emma Blanc et Hugo Moreau. Conserver les étudiants déjà présents. Ne pas répéter les POST inutilement.
 
-Les fichiers `etudiants.csv` et `etudiants.xlsx` sont créés dans le répertoire courant de Jupyter.
+### 3. Exécuter le notebook
 
-## 7. Travail autonome à rendre
+Exécuter les cellules numérotées 1 à 20 dans l'ordre. Les cellules 4 à 10 créent, consultent, remplacent, modifient, puis suppriment uniquement une fiche de test. La cellule 11 recharge la collection. Les cellules 12 à 20 construisent le DataFrame, examinent les valeurs manquantes, nettoient les données, calculent les statistiques et exportent les rapports.
 
-Créer deux étudiants fictifs depuis Postman et les retrouver dans Swagger. Modifier seulement la date de naissance de l'un avec PATCH. Supprimer l'autre et vérifier le 404. Expliquer la différence entre Pydantic et Django ORM, PUT et PATCH, Swagger UI et Postman.
+### 4. Travail autonome
 
-Dans le notebook, créer une fiche depuis un DataFrame, effectuer PUT puis PATCH, vérifier avec GET, supprimer avec DELETE, calculer le nombre et le pourcentage de dates manquantes et exporter un CSV des étudiants de code M.
+- Créer une fiche fictive depuis un DataFrame, effectuer PUT puis PATCH, vérifier avec GET et supprimer avec DELETE.
+- Produire un tableau des étudiants dont la date de naissance est renseignée, trié par date croissante.
+- Calculer le nombre et le pourcentage de dates manquantes, y compris pour une liste vide.
+- Créer un rapport CSV limité aux étudiants du code M, avec les dates formatées.
+- Expliquer pourquoi une modification pandas ne modifie pas la base et quelle méthode HTTP permet de persister une modification partielle.
 
-Les captures attendues sont celles de Swagger avec les sept routes, d'une réponse Postman 201, d'une réponse 422 et des tests automatisés réussis. Les données doivent rester fictives.
+### Livrables
 
-## 8. Dépannage
+Notebook exécuté, classeur Excel, CSV et captures des tests Swagger et Postman. Les données doivent rester fictives. Aucun accès direct à SQLite n'est nécessaire dans le notebook.
+
+## Dépannage
 
 - `ModuleNotFoundError` : vérifier l'interpréteur Python et l'environnement `.venv`.
-- `Could not import module` : lancer Uvicorn depuis la racine du dépôt avec `backend.main:app`.
+- `Could not import module` : lancer Uvicorn depuis la racine avec `backend.main:app`.
 - `no such table` : exécuter `makemigrations` puis `migrate`.
 - `Connection refused` : vérifier que Uvicorn est démarré sur le port 8000.
 - `Address already in use` : arrêter l'ancien serveur ou utiliser un autre port.
 
-Le serveur est un serveur de développement non sécurisé. Ne pas l'exposer sur Internet.
+Les données doivent rester fictives. Le serveur est un serveur de développement non sécurisé.
